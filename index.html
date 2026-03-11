@@ -132,15 +132,17 @@
   .upload-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
   .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
-  .photo-card { border-radius: 12px; overflow: hidden; background: white; border: 2px solid #eee; transition: all 0.2s; cursor: pointer; position: relative; }
+  .photo-card { border-radius: 12px; overflow: hidden; background: white; border: 2px solid #eee; transition: all 0.2s; position: relative; }
   .photo-card:hover { border-color: var(--wave); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .photo-card:hover .delete-btn { opacity: 1; }
   .photo-card.tagged { border-color: var(--green); }
-  .photo-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
-  .photo-label { padding: 8px 10px; font-size: 11px; }
+  .photo-card img { width: 100%; height: 120px; object-fit: cover; display: block; cursor: pointer; }
+  .photo-label { padding: 8px 10px; font-size: 11px; cursor: pointer; }
   .photo-name { font-weight: 600; }
   .photo-child { color: var(--wave); font-size: 10px; margin-top: 2px; }
   .tag-badge { position: absolute; top: 6px; right: 6px; background: var(--green); color: white; border-radius: 20px; font-size: 9px; padding: 2px 7px; font-weight: 600; }
   .untag-badge { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.45); color: white; border-radius: 20px; font-size: 9px; padding: 2px 7px; }
+  .delete-btn { position: absolute; top: 6px; left: 6px; background: var(--coral); color: white; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; z-index: 2; }
 
   .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 1000; align-items: center; justify-content: center; }
   .modal-overlay.show { display: flex; }
@@ -444,11 +446,19 @@ function handleFiles(files) {
 }
 
 function renderPhotoGrid2() {
-  document.getElementById('photoGrid2').innerHTML = photos.map(p => `
+  document.getElementById('photoGrid2').innerHTML = photos.map((p, i) => `
     <div class="photo-card">
+      <button class="delete-btn" onclick="deletePhoto(${i}, event)" title="Remove photo">✕</button>
       <img src="${p.src}" alt="">
       <div class="photo-label"><div class="photo-name">${p.name.substring(0,18)}${p.name.length>18?'…':''}</div></div>
     </div>`).join('');
+}
+
+function deletePhoto(idx, e) {
+  e.stopPropagation();
+  photos.splice(idx, 1);
+  renderPhotoGrid2();
+  showToast('Photo removed', '');
 }
 
 // ── Tag ───────────────────────────────────────────────────────────────────────
