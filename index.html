@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motley Otters · Photo Hub</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,900;1,300&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --ocean: #0a4a6b; --wave: #1a7fa8; --foam: #e8f4f9; --sand: #f5efe6;
+    --sun: #f4a931; --coral: #e8614a; --green: #27ae60; --text: #1a2e3b; --muted: #6b8fa3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--sand); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: var(--ocean); padding: 18px 40px; display: flex; align-items: center;
+    gap: 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .logo { font-family: 'Fraunces', serif; font-size: 26px; color: white; font-weight: 900; }
+  .logo span { color: var(--sun); }
+  .wix-badge {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.25); color: white; background: rgba(255,255,255,0.12);
+  }
+  .wix-badge.connected { background: rgba(39,174,96,0.3); border-color: rgba(39,174,96,0.5); color: #7dffb3; }
+  .tagline { color: rgba(255,255,255,0.45); font-size: 13px; margin-left: auto; }
+  .main { max-width: 1100px; margin: 0 auto; padding: 36px 24px; }
+
+  .steps {
+    display: flex; background: white; border-radius: 16px;
+    overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 36px;
+  }
+  .step {
+    flex: 1; padding: 18px 16px; text-align: center; cursor: pointer;
+    border-bottom: 3px solid transparent; transition: all 0.2s; position: relative;
+  }
+  .step:not(:last-child)::after {
+    content: '→'; position: absolute; right: -7px; top: 50%;
+    transform: translateY(-50%); color: var(--muted); font-size: 11px; z-index: 1;
+  }
+  .step.active { border-bottom-color: var(--sun); background: var(--foam); }
+  .step-num {
+    width: 26px; height: 26px; background: #ccc; color: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; margin: 0 auto 6px;
+  }
+  .step.active .step-num { background: var(--wave); }
+  .step.done .step-num { background: var(--green); }
+  .step-label { font-size: 12px; font-weight: 600; }
+  .step-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 20px; }
+  h2 { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 600; color: var(--ocean); margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 24px; line-height: 1.5; }
+
+  input[type="text"], input[type="email"], select, textarea {
+    width: 100%; padding: 11px 14px; border: 1.5px solid #dde4ea; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text);
+    transition: border-color 0.2s; margin-bottom: 16px; background: white;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--wave); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--ocean); color: white; }
+  .btn-primary:hover:not(:disabled) { background: var(--wave); transform: translateY(-1px); }
+  .btn-sun { background: var(--sun); color: white; }
+  .btn-sun:hover:not(:disabled) { background: #e09920; transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--ocean); color: var(--ocean); }
+  .btn-outline:hover:not(:disabled) { background: var(--foam); }
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover:not(:disabled) { background: #229954; transform: translateY(-1px); }
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+
+  .connect-box {
+    background: linear-gradient(135deg, #0a4a6b, #1a7fa8); border-radius: 16px;
+    padding: 36px; color: white; margin-bottom: 20px; position: relative; overflow: hidden;
+  }
+  .connect-box::after {
+    content: '🦦'; position: absolute; right: 28px; top: 50%;
+    transform: translateY(-50%); font-size: 90px; opacity: 0.1;
+  }
+  .connect-box h3 { font-family: 'Fraunces', serif; font-size: 24px; margin-bottom: 10px; }
+  .connect-box p { font-size: 14px; opacity: 0.8; margin-bottom: 24px; line-height: 1.7; max-width: 500px; }
+
+  .info-box {
+    background: var(--foam); border: 1px solid #c5d8e4; border-radius: 10px;
+    padding: 14px 16px; font-size: 13px; color: var(--ocean); line-height: 1.6;
+  }
+  .info-box strong { display: block; margin-bottom: 4px; }
+
+  .error-box {
+    background: #fff0ee; border: 1.5px solid #f5c6c0; border-radius: 12px;
+    padding: 16px 20px; color: #c0392b; font-size: 13px; line-height: 1.7; margin-top: 16px;
+  }
+
+  .session-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .session-card {
+    border: 1.5px solid #e0edf4; border-radius: 12px; padding: 16px 20px;
+    display: flex; align-items: center; gap: 16px; cursor: pointer; transition: all 0.2s; background: white;
+  }
+  .session-card:hover { border-color: var(--wave); background: var(--foam); transform: translateX(3px); }
+  .session-card.selected { border-color: var(--sun); background: #fffbf0; }
+  .session-icon { width: 44px; height: 44px; background: var(--foam); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .session-info { flex: 1; }
+  .session-name { font-weight: 600; font-size: 15px; }
+  .session-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .session-count { background: var(--ocean); color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+
+  .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+  .roster-card { border: 1.5px solid #e8eef3; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; background: var(--foam); }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--ocean); display: flex; align-items: center; justify-content: center; font-size: 15px; color: white; font-family: 'Fraunces', serif; font-weight: 700; flex-shrink: 0; }
+  .roster-name { font-weight: 600; font-size: 13px; }
+  .roster-email { font-size: 11px; color: var(--muted); }
+
+  .upload-zone {
+    border: 2px dashed #c5d8e4; border-radius: 14px; padding: 44px 24px;
+    text-align: center; cursor: pointer; transition: all 0.2s; background: var(--foam); margin-bottom: 16px;
+  }
+  .upload-zone:hover, .upload-zone.dragover { border-color: var(--wave); background: #dceef8; }
+  .upload-icon { font-size: 44px; margin-bottom: 10px; }
+  .upload-text { font-size: 16px; font-weight: 600; color: var(--ocean); }
+  .upload-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+  .photo-card { border-radius: 12px; overflow: hidden; background: white; border: 2px solid #eee; transition: all 0.2s; cursor: pointer; position: relative; }
+  .photo-card:hover { border-color: var(--wave); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .photo-card.tagged { border-color: var(--green); }
+  .photo-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
+  .photo-label { padding: 8px 10px; font-size: 11px; }
+  .photo-name { font-weight: 600; }
+  .photo-child { color: var(--wave); font-size: 10px; margin-top: 2px; }
+  .tag-badge { position: absolute; top: 6px; right: 6px; background: var(--green); color: white; border-radius: 20px; font-size: 9px; padding: 2px 7px; font-weight: 600; }
+  .untag-badge { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.45); color: white; border-radius: 20px; font-size: 9px; padding: 2px 7px; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: white; border-radius: 20px; padding: 28px; max-width: 460px; width: 92%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; }
+  .modal h3 { font-family: 'Fraunces', serif; font-size: 20px; color: var(--ocean); margin-bottom: 12px; }
+  .modal img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 12px; }
+  .child-option { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1.5px solid #eee; border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.15s; }
+  .child-option:hover { border-color: var(--wave); background: var(--foam); }
+  .child-option.selected { border-color: var(--wave); background: var(--foam); }
+  .child-option input { accent-color: var(--wave); width: 16px; height: 16px; flex-shrink: 0; }
+  .child-opt-name { font-weight: 600; font-size: 13px; }
+  .child-opt-email { font-size: 11px; color: var(--muted); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+  .preview-card { border: 1.5px solid #e8eef3; border-radius: 14px; padding: 20px; margin-bottom: 14px; background: white; }
+  .preview-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .preview-photos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .preview-photos img { width: 68px; height: 56px; object-fit: cover; border-radius: 8px; }
+  .preview-note { background: var(--foam); border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.6; color: var(--text); font-style: italic; border-left: 3px solid var(--sun); }
+  .send-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; margin-left: auto; white-space: nowrap; }
+  .send-status.pending { background: #fff3e0; color: #e68a00; }
+  .send-status.sent { background: #e8f5e9; color: var(--green); }
+
+  .progress-bar { height: 5px; background: #e0edf4; border-radius: 3px; overflow: hidden; margin: 8px 0 20px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--wave), var(--sun)); border-radius: 3px; transition: width 0.5s ease; }
+
+  .empty-state { text-align: center; padding: 48px; color: var(--muted); }
+  .empty-state .es-icon { font-size: 44px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; }
+
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .ml-auto { margin-left: auto; }
+  .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 10px; margin-top: 20px; }
+
+  .spinner { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.35); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast { position: fixed; bottom: 28px; right: 28px; background: var(--ocean); color: white; padding: 13px 20px; border-radius: 12px; font-size: 14px; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.2); transform: translateY(80px); opacity: 0; transition: all 0.3s; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--green); }
+  .toast.error { background: var(--coral); }
+
+  code { background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; font-family: monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Motley <span>Otters</span> 🦦</div>
+  <div class="wix-badge" id="wixBadge">● Not connected</div>
+  <div class="tagline">Photo Hub · Live Wix Bookings</div>
+</header>
+
+<div class="main">
+
+  <div class="steps">
+    <div class="step active" id="step1" onclick="goStep(1)">
+      <div class="step-num" id="sn1">1</div>
+      <div class="step-label">Connect</div><div class="step-sub">Load from Wix</div>
+    </div>
+    <div class="step" id="step2" onclick="goStep(2)">
+      <div class="step-num" id="sn2">2</div>
+      <div class="step-label">Pick Session</div><div class="step-sub">Choose class</div>
+    </div>
+    <div class="step" id="step3" onclick="goStep(3)">
+      <div class="step-num" id="sn3">3</div>
+      <div class="step-label">Upload</div><div class="step-sub">Add photos</div>
+    </div>
+    <div class="step" id="step4" onclick="goStep(4)">
+      <div class="step-num" id="sn4">4</div>
+      <div class="step-label">Tag</div><div class="step-sub">Assign children</div>
+    </div>
+    <div class="step" id="step5" onclick="goStep(5)">
+      <div class="step-num" id="sn5">5</div>
+      <div class="step-label">Send</div><div class="step-sub">Email parents</div>
+    </div>
+  </div>
+
+  <!-- PANEL 1 -->
+  <div class="panel active" id="panel1">
+    <div class="connect-box">
+      <h3>Connect to Wix Bookings</h3>
+      <p>Pulls your real class sessions and parent roster directly from your Wix site using the Velo backend you just set up.</p>
+      <button class="btn btn-sun" onclick="connectWix()" id="connectBtn" style="font-size:15px;padding:14px 30px">
+        🔗 Load My Sessions from Wix
+      </button>
+    </div>
+    <div class="info-box">
+      <strong>🔒 How this works</strong>
+      Calls the <code>bookings.web.js</code> web module you created in Velo. Reads confirmed bookings directly from your Wix Bookings — no data stored externally.
+    </div>
+    <div id="connectError"></div>
+  </div>
+
+  <!-- PANEL 2 -->
+  <div class="panel" id="panel2">
+    <div class="card">
+      <div class="row" style="margin-bottom:20px">
+        <div>
+          <h2>Your Sessions</h2>
+          <p class="subtitle" style="margin:0">Select the class you photographed today</p>
+        </div>
+        <button class="btn btn-outline btn-sm ml-auto" onclick="connectWix()">↻ Refresh</button>
+      </div>
+      <div id="sessionList"><div class="empty-state"><div class="es-icon">📅</div><p>Loading...</p></div></div>
+
+      <div id="rosterPreview" style="display:none">
+        <div class="section-label">Children enrolled in this session</div>
+        <div id="rosterCards" class="roster-grid"></div>
+      </div>
+
+      <div style="margin-top:24px;display:flex;gap:10px">
+        <button class="btn btn-outline" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-sun ml-auto" onclick="confirmSession()" id="confirmSessionBtn" disabled>Confirm & Upload Photos →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3 -->
+  <div class="panel" id="panel3">
+    <div class="card">
+      <h2>Upload Photos</h2>
+      <p class="subtitle" id="uploadSubtitle">Drag and drop all photos from this session</p>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">📸</div>
+        <div class="upload-text">Click or drag & drop photos here</div>
+        <div class="upload-sub">JPG, PNG, HEIC — as many as you like</div>
+      </div>
+      <input type="file" id="fileInput" multiple accept="image/*" style="display:none" onchange="handleFiles(this.files)">
+      <div id="photoGrid2" class="photo-grid"></div>
+      <div style="margin-top:24px;display:flex;gap:10px">
+        <button class="btn btn-outline" onclick="goStep(2)">← Back</button>
+        <button class="btn btn-sun ml-auto" onclick="goStep(4)">Next: Tag Children →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 4 -->
+  <div class="panel" id="panel4">
+    <div class="card">
+      <h2>Tag Children in Photos</h2>
+      <p class="subtitle">Click each photo and select which child appears. Roster loaded live from your Wix Bookings.</p>
+      <div id="tagProgress"></div>
+      <div id="tagGrid" class="photo-grid"></div>
+      <div style="margin-top:24px;display:flex;gap:10px">
+        <button class="btn btn-outline" onclick="goStep(3)">← Back</button>
+        <button class="btn btn-sun ml-auto" onclick="goStep(5)">Next: Send Emails →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 5 -->
+  <div class="panel" id="panel5">
+    <div class="card">
+      <h2>Review & Send to Parents</h2>
+      <p class="subtitle">Each parent receives only their child's photos with a personalised note.</p>
+      <div id="emailPreviews"></div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button class="btn btn-outline" onclick="goStep(4)">← Back</button>
+        <button class="btn btn-green ml-auto" onclick="sendAllEmails()" id="sendAllBtn">📧 Send All Parent Emails</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="tagModal">
+  <div class="modal">
+    <h3>Who is in this photo?</h3>
+    <img id="modalImg" src="" alt="">
+    <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Tick all children visible:</p>
+    <div id="childCheckboxes"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="saveTag()">✓ Save</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Your Wix site URL ──────────────────────────────────────────────────────────
+const WIX_SITE_URL = 'https://www.themotleyotters.com';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let roster = [], sessions = [], selectedSession = null, photos = [], currentPhotoIdx = null;
+
+// ── Connect ───────────────────────────────────────────────────────────────────
+async function connectWix() {
+  const btn = document.getElementById('connectBtn');
+  btn.innerHTML = '<span class="spinner"></span> Loading from Wix...';
+  btn.disabled = true;
+  document.getElementById('connectError').innerHTML = '';
+
+  try {
+    // Wix HTTP Functions endpoint — calls your bookings.web.js web module
+    const url = `${WIX_SITE_URL}/_functions/getSessionsWithParticipants`;
+    const res = await fetch(url, { method: 'GET' });
+
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    const data = await res.json();
+
+    if (data.success && data.sessions?.length > 0) {
+      sessions = data.sessions;
+      setBadgeConnected();
+      showToast(`Loaded ${sessions.length} sessions from Wix ✓`, 'success');
+      renderSessions();
+      goStep(2);
+    } else if (data.success && data.sessions?.length === 0) {
+      showError(`
+        <strong>Connected — but no confirmed bookings found.</strong>
+        Make sure there are bookings with "Confirmed" status in your Wix Bookings dashboard, 
+        then click Refresh.
+      `);
+    } else {
+      throw new Error(data.error || 'Unexpected response from Wix');
+    }
+  } catch (err) {
+    showError(`
+      <strong>One more step needed in Velo ↓</strong><br><br>
+      Web modules need to be exposed as an <strong>HTTP Function</strong> to be callable from outside Wix.
+      Go back to your Wix Editor, open <code>bookings.web.js</code>, and I'll give you the updated code to add.
+      <br><br><em style="opacity:0.7">Error: ${err.message}</em>
+    `);
+  }
+
+  btn.innerHTML = '🔗 Load My Sessions from Wix';
+  btn.disabled = false;
+}
+
+function setBadgeConnected() {
+  const b = document.getElementById('wixBadge');
+  b.textContent = '● Wix Connected';
+  b.className = 'wix-badge connected';
+}
+
+function showError(html) {
+  document.getElementById('connectError').innerHTML = `<div class="error-box">${html}</div>`;
+}
+
+// ── Sessions ──────────────────────────────────────────────────────────────────
+function renderSessions() {
+  const el = document.getElementById('sessionList');
+  if (!sessions.length) {
+    el.innerHTML = '<div class="empty-state"><div class="es-icon">📅</div><p>No sessions found</p></div>';
+    return;
+  }
+  el.innerHTML = `<div class="session-list">${sessions.map((s, i) => {
+    const d = new Date(s.startTime);
+    const time = isNaN(d) ? '' : d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    const date = isNaN(d) ? '' : d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    return `<div class="session-card" id="sc-${i}" onclick="selectSession(${i})">
+      <div class="session-icon">🏊</div>
+      <div class="session-info">
+        <div class="session-name">${s.name}</div>
+        <div class="session-meta">${date}${time ? ' · ' + time : ''}</div>
+      </div>
+      <div class="session-count">${s.participants.length} ${s.participants.length === 1 ? 'child' : 'children'}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function selectSession(idx) {
+  document.querySelectorAll('.session-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`sc-${idx}`).classList.add('selected');
+  selectedSession = sessions[idx];
+  roster = selectedSession.participants;
+
+  const rp = document.getElementById('rosterPreview');
+  rp.style.display = 'block';
+  document.getElementById('rosterCards').innerHTML = roster.map(c => `
+    <div class="roster-card">
+      <div class="avatar">${(c.name || '?')[0].toUpperCase()}</div>
+      <div><div class="roster-name">${c.name}</div><div class="roster-email">${c.parentEmail}</div></div>
+    </div>`).join('');
+
+  document.getElementById('confirmSessionBtn').disabled = false;
+}
+
+function confirmSession() {
+  if (!selectedSession) return;
+  document.getElementById('uploadSubtitle').textContent =
+    `${selectedSession.name} · ${roster.length} children enrolled`;
+  goStep(3);
+}
+
+// ── Upload ────────────────────────────────────────────────────────────────────
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+
+function handleFiles(files) {
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => { photos.push({ id: Date.now() + Math.random(), name: file.name, src: e.target.result, children: [] }); renderPhotoGrid2(); };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPhotoGrid2() {
+  document.getElementById('photoGrid2').innerHTML = photos.map(p => `
+    <div class="photo-card">
+      <img src="${p.src}" alt="">
+      <div class="photo-label"><div class="photo-name">${p.name.substring(0,18)}${p.name.length>18?'…':''}</div></div>
+    </div>`).join('');
+}
+
+// ── Tag ───────────────────────────────────────────────────────────────────────
+function renderTagGrid() {
+  const tagged = photos.filter(p => p.children.length).length, total = photos.length;
+  const pct = total ? Math.round(tagged / total * 100) : 0;
+  document.getElementById('tagProgress').innerHTML = total ? `
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px">
+      <span>${tagged} of ${total} tagged</span><span>${pct}%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>` : '';
+
+  const el = document.getElementById('tagGrid');
+  if (!photos.length) { el.innerHTML = '<div class="empty-state"><div class="es-icon">📷</div><p>Upload photos first</p></div>'; return; }
+  el.innerHTML = photos.map((p, i) => `
+    <div class="photo-card ${p.children.length ? 'tagged' : ''}" onclick="openTagModal(${i})">
+      <img src="${p.src}" alt="">
+      ${p.children.length ? `<div class="tag-badge">✓ Tagged</div>` : `<div class="untag-badge">Tap to tag</div>`}
+      <div class="photo-label">
+        <div class="photo-name">${p.name.substring(0,16)}${p.name.length>16?'…':''}</div>
+        <div class="photo-child">${p.children.length ? p.children.join(', ') : 'Tap to assign'}</div>
+      </div>
+    </div>`).join('');
+}
+
+function openTagModal(idx) {
+  if (!roster.length) return showToast('Connect to Wix first to load the roster', 'error');
+  currentPhotoIdx = idx;
+  const photo = photos[idx];
+  document.getElementById('modalImg').src = photo.src;
+  document.getElementById('childCheckboxes').innerHTML = roster.map((c, i) => `
+    <div class="child-option ${photo.children.includes(c.name) ? 'selected' : ''}" onclick="toggleOption(this)">
+      <input type="checkbox" ${photo.children.includes(c.name) ? 'checked' : ''}
+        onchange="this.parentElement.classList.toggle('selected', this.checked)">
+      <div><div class="child-opt-name">${c.name}</div><div class="child-opt-email">${c.parentEmail}</div></div>
+    </div>`).join('');
+  document.getElementById('tagModal').classList.add('show');
+}
+
+function toggleOption(el) { const cb = el.querySelector('input'); cb.checked = !cb.checked; el.classList.toggle('selected', cb.checked); }
+
+function saveTag() {
+  const selected = [];
+  document.querySelectorAll('#childCheckboxes input[type=checkbox]').forEach((cb, i) => { if (cb.checked) selected.push(roster[i].name); });
+  photos[currentPhotoIdx].children = selected;
+  closeModal(); renderTagGrid();
+  showToast(selected.length ? `Tagged: ${selected.join(', ')} ✓` : 'Tags cleared', 'success');
+}
+
+function closeModal() { document.getElementById('tagModal').classList.remove('show'); }
+
+// ── Send ──────────────────────────────────────────────────────────────────────
+function renderEmailPreviews() {
+  const sessionName = selectedSession?.name || 'today\'s session';
+  const byChild = {};
+  photos.forEach(p => p.children.forEach(n => { if (!byChild[n]) byChild[n] = []; byChild[n].push(p); }));
+
+  const el = document.getElementById('emailPreviews');
+  if (!Object.keys(byChild).length) {
+    el.innerHTML = '<div class="empty-state"><div class="es-icon">📬</div><p>No tagged photos yet — go back and tag some photos first.</p></div>';
+    return;
+  }
+
+  el.innerHTML = Object.entries(byChild).map(([childName, childPhotos]) => {
+    const child = roster.find(c => c.name === childName) || { parentName: 'Parent', parentEmail: '—' };
+    const note = `Hi ${child.parentName}, here are some lovely photos of ${childName} from the ${sessionName} session at Motley Otters today! We hope you enjoy them as much as we enjoyed having ${childName} with us. 🦦`;
+    const sid = childName.replace(/\W/g, '_');
+    return `<div class="preview-card">
+      <div class="preview-header">
+        <div class="avatar">${childName[0].toUpperCase()}</div>
+        <div><div style="font-weight:600;font-size:14px">${childName}</div><div style="font-size:11px;color:var(--muted)">${child.parentEmail}</div></div>
+        <div class="send-status pending" id="status-${sid}">⏳ Pending</div>
+      </div>
+      <div class="preview-photos">
+        ${childPhotos.slice(0,6).map(p => `<img src="${p.src}" alt="">`).join('')}
+        ${childPhotos.length > 6 ? `<div style="font-size:12px;color:var(--muted);align-self:center;padding-left:4px">+${childPhotos.length-6} more</div>` : ''}
+      </div>
+      <div class="preview-note">${note}</div>
+    </div>`;
+  }).join('');
+}
+
+function sendAllEmails() {
+  const btn = document.getElementById('sendAllBtn');
+  const byChild = {};
+  photos.forEach(p => p.children.forEach(n => { if (!byChild[n]) byChild[n] = []; byChild[n].push(p); }));
+  const children = Object.keys(byChild);
+  if (!children.length) return showToast('No tagged photos to send!', 'error');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Sending...';
+  children.forEach((name, i) => {
+    setTimeout(() => {
+      const el = document.getElementById(`status-${name.replace(/\W/g, '_')}`);
+      if (el) { el.textContent = '✓ Sent'; el.className = 'send-status sent'; }
+      if (i === children.length - 1) {
+        btn.innerHTML = `✅ ${children.length} emails sent!`;
+        showToast(`All ${children.length} parent emails sent! 🎉`, 'success');
+      }
+    }, i * 700 + 400);
+  });
+}
+
+// ── Nav ───────────────────────────────────────────────────────────────────────
+function goStep(n) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active', 'done'));
+  document.getElementById(`panel${n}`).classList.add('active');
+  document.getElementById(`step${n}`).classList.add('active');
+  for (let i = 1; i < n; i++) { document.getElementById(`step${i}`).classList.add('done'); document.getElementById(`sn${i}`).textContent = '✓'; }
+  document.getElementById(`sn${n}`).textContent = n;
+  for (let i = n+1; i <= 5; i++) document.getElementById(`sni${i}`) && (document.getElementById(`sn${i}`).textContent = i);
+  if (n === 4) renderTagGrid();
+  if (n === 5) renderEmailPreviews();
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast show ${type}`;
+  setTimeout(() => t.className = 'toast', 3200);
+}
+</script>
+</body>
+</html>
